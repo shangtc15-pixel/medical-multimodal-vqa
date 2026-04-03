@@ -4,6 +4,14 @@
 #   Comet ML related functions and classes
 # Author: 
 #   Sergio Tascon-Morales
+'''
+这段代码定义了与 Comet ML 相关的函数和类，用于在视觉问答（VQA）项目中集成 Comet ML 进行实验跟踪和监控。以下是具体介绍：
+整体功能
+这段代码提供了三个函数，用于在 VQA 项目中集成 Comet ML：
+get_new_experiment：创建一个新的 Comet ML 实验，用于记录实验配置、参数、代码提交哈希等信息。
+get_existing_experiment：获取一个已有的 Comet ML 实验，通过指定的实验键。
+log_metrics：记录实验的指标，可以选择记录所有指标或指定的指标。
+'''
 
 from comet_ml import Experiment, ExistingExperiment
 from misc.git import get_commit_hash

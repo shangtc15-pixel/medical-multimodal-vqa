@@ -1,3 +1,4 @@
+#consistency.yaml：用于数据一致性检查或训练过程中的一致性约束配置。
 # logging
 comet_ml: False
 experiment_key:

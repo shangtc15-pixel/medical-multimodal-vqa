@@ -4,6 +4,10 @@
 #   Image processing tools
 # Author: 
 #   Sergio Tascon-Morales
+'''
+涉及图像处理功能的函数，如图像缩放、裁剪、旋转、格式转换等，
+对于处理图像数据至关重要。
+'''
 
 from PIL import Image
 import numpy as np

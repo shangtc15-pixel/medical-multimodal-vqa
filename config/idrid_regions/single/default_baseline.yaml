@@ -1,3 +1,6 @@
+#config ：存放配置文件，如数据库连接配置、模型参数配置、运行环境配置等，通过配置文件可以方便地管理和修改项目中的一些可变参数和设置，而无需直接修改代码。
+#idrid_regions：可能与印度糖尿病视网膜病变数据集（IDRiD）的区域定义相关，用于指定图像分析中的关注区域。
+#baseline.yaml：基础配置，包含最基本的设置。
 # logging
 comet_ml: False
 experiment_key:

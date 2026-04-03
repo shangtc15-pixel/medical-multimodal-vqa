@@ -38,7 +38,8 @@ class EarlyStopping:
         self.model_name = config['model']
         self.best_score_new = None
         self.early_stop = False
-        self.best_score_old = np.Inf
+        # self.best_score_old = np.Inf
+        self.best_score_old = np.inf
         self.data_parallel = config['data_parallel']
 
     def __call__(self, metrics, metric_name, model, optimizer, epoch):

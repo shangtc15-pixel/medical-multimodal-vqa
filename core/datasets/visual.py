@@ -2,8 +2,22 @@
 #   VQA
 # Description:
 #   File to implement visual datasets
-# Author: 
+# Author:
 #   Sergio Tascon-Morales
+'''
+该代码模块构建了视觉问答任务中视觉数据处理的完整体系，
+支持原始图像加载、预提取特征读取及语义分割掩膜集成三种数据模式。
+通过`FeaturesDataset`类实现HDF5格式预训练特征的快速存取，避免实时特征提取的计算开销。
+`ImagesDataset`类封装原始图像加载流程，集成标准化预处理管道，包含尺寸调整、中心裁剪、归一化等常规操作，
+并维护图像名称与索引的双向映射关系。`MasksDataset`专用于处理二值掩膜数据，支持多类型掩膜（如注意力区域、语义分割图）的灵活加载。
+工厂方法`get_visual_dataset`根据配置参数动态切换特征/原始图像模式，
+`get_mask_dataset`实现掩膜数据集的标准化构建。
+图像逆变换模块`default_inverse_transform`提供特征可视化能力，解除标准化操作还原原始像素分布。
+整套系统通过抽象数据集接口与PyTorch生态深度整合，实现视觉数据从存储到神经网络输入的高效转换。
+
+
+'''
+
 
 import os
 import h5py
@@ -15,28 +29,33 @@ from torch.utils.data import Dataset
 
 
 def read_image_names(path_txt):
-    with open(path_txt, 'r') as f:
+    with open(path_txt, "r") as f:
         lines = f.readlines()
-    map_index_name = [elem[:-1] for elem in lines] # remove char '\n'
-    map_name_index = {elem[:-1]:i for i,elem in enumerate(lines)}
+    map_index_name = [elem[:-1] for elem in lines]  # remove char '\n'
+    map_name_index = {elem[:-1]: i for i, elem in enumerate(lines)}
     return map_index_name, map_name_index
+
 
 class FeaturesDataset(Dataset):
     def __init__(self, subset, config):
-        self.subset = subset 
+        self.subset = subset
         self.config = config
-        self.path_extracted = jp(config['path_img'], 'extracted')
-        self.path_features = jp(self.path_extracted, subset + 'set.hdf5')
-        self.data = h5py.File(self.path_features)['features'] # ! important, save features dataset as 'features'
-        self.map_index_name, self.map_name_index = read_image_names(jp(self.path_extracted, subset + 'set.txt'))
+        self.path_extracted = jp(config["path_img"], "extracted")
+        self.path_features = jp(self.path_extracted, subset + "set.hdf5")
+        self.data = h5py.File(self.path_features)[
+            "features"
+        ]  # ! important, save features dataset as 'features'
+        self.map_index_name, self.map_name_index = read_image_names(
+            jp(self.path_extracted, subset + "set.txt")
+        )
 
     def get_by_name(self, image_name):
         return self.__getitem__(self.map_name_index[image_name])
 
     def __getitem__(self, index):
-        sample = {} 
-        sample['name'] = self.map_index_name[index]
-        sample['visual'] = torch.Tensor(self.data[index])
+        sample = {}
+        sample["name"] = self.map_index_name[index]
+        sample["visual"] = torch.Tensor(self.data[index])
         return sample
 
     def __len__(self):
@@ -47,57 +66,62 @@ class ImagesDataset(Dataset):
 
     def __init__(self, subset, config, transform=None):
         self.subset = subset
-        self.path_img = jp(config['path_img'], subset)
+        self.path_img = jp(config["path_img"], subset)
         self.transform = transform
-        self.images = os.listdir(self.path_img) # list all images in folder
-        self.map_name_index = {img:i for i, img in enumerate(self.images)}
+        self.images = os.listdir(self.path_img)  # list all images in folder
+        self.map_name_index = {img: i for i, img in enumerate(self.images)}
         self.map_index_name = self.images
 
     def get_by_name(self, image_name):
         return self.__getitem__(self.map_name_index[image_name])
 
     def __getitem__(self, index):
-        sample = {} 
-        sample['name'] = self.map_index_name[index]
-        sample['path'] = jp(self.path_img, sample['name']) # full relative path to image
-        sample['visual'] = Image.open(sample['path']).convert('RGB')
+        sample = {}
+        sample["name"] = self.map_index_name[index]
+        sample["path"] = jp(
+            self.path_img, sample["name"]
+        )  # full relative path to image
+        sample["visual"] = Image.open(sample["path"]).convert("RGB")
 
         # apply transform(s)
         if self.transform is not None:
-            sample['visual'] = self.transform(sample['visual'])
+            sample["visual"] = self.transform(sample["visual"])
 
         return sample
 
     def __len__(self):
         return len(self.images)
 
+
 class MasksDataset(Dataset):
     def __init__(self, subset, config, mask_name, transform=None):
-        self.subset = subset 
+        self.subset = subset
         self.mask_name = mask_name
-        self.path_masks = jp(config['path_masks'], subset)
-        self.transform = transform 
+        self.path_masks = jp(config["path_masks"], subset)
+        self.transform = transform
         self.images = os.listdir(jp(self.path_masks, mask_name))
-        self.map_name_index = {img:i for i, img in enumerate(self.images)}
+        self.map_name_index = {img: i for i, img in enumerate(self.images)}
         self.map_index_name = self.images
 
     def get_by_name(self, mask_name):
         return self.__getitem__(self.map_name_index[mask_name])
 
     def __getitem__(self, index):
-        sample = {} 
-        sample['name'] = self.map_index_name[index]
-        sample['path'] = jp(self.path_masks, self.mask_name, sample['name']) # full relative path to image
-        sample['mask'] = Image.open(sample['path'])
+        sample = {}
+        sample["name"] = self.map_index_name[index]
+        sample["path"] = jp(
+            self.path_masks, self.mask_name, sample["name"]
+        )  # full relative path to image
+        sample["mask"] = Image.open(sample["path"])
 
         # apply transform(s)
         if self.transform is not None:
-            sample['mask'] = self.transform(sample['mask'])
+            sample["mask"] = self.transform(sample["mask"])
 
         return sample
 
     def __len__(self):
-        return len(self.images)     
+        return len(self.images)
 
 
 def default_transform(size):
@@ -113,33 +137,36 @@ def default_transform(size):
     torchvision transform
         composed transform for files
     """
-    transform = transforms.Compose([
-        transforms.Resize(size),
-        transforms.CenterCrop(size),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], 
-                             std=[0.229, 0.224, 0.225])
-    ])
+    transform = transforms.Compose(
+        [
+            transforms.Resize(size),
+            transforms.CenterCrop(size),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ]
+    )
     return transform
+
 
 def default_inverse_transform():
     # undoes basic ImageNet normalization
-    transform = transforms.Compose([ transforms.Normalize(mean = [ 0., 0., 0. ],
-                                                        std = [ 1/0.229, 1/0.224, 1/0.225 ]),
-                                    transforms.Normalize(mean = [ -0.485, -0.456, -0.406 ],
-                                                        std = [ 1., 1., 1. ]),
-                                ])
+    transform = transforms.Compose(
+        [
+            transforms.Normalize(
+                mean=[0.0, 0.0, 0.0], std=[1 / 0.229, 1 / 0.224, 1 / 0.225]
+            ),
+            transforms.Normalize(mean=[-0.485, -0.456, -0.406], std=[1.0, 1.0, 1.0]),
+        ]
+    )
     return transform
-                    
 
 
 def mask_transform(size):
-    transform = transforms.Compose([
-        transforms.Resize(size),
-        transforms.CenterCrop(size),
-        transforms.ToTensor()
-    ])
+    transform = transforms.Compose(
+        [transforms.Resize(size), transforms.CenterCrop(size), transforms.ToTensor()]
+    )
     return transform
+
 
 def get_visual_dataset(subset, config, transform=None):
     """Get visual dataset either from images or from extracted features
@@ -158,18 +185,20 @@ def get_visual_dataset(subset, config, transform=None):
     images dataset
         images dataset with images or feature maps (depending on options_visual['mode'])
     """
-    if config['pre_extracted_visual_feat']: # if features were already extracted
-        visual_dataset = FeaturesDataset(subset, config) # load pre-extracted features
-    else: # if features were not previously extracted
+    if config["pre_extracted_visual_feat"]:  # if features were already extracted
+        visual_dataset = FeaturesDataset(subset, config)  # load pre-extracted features
+    else:  # if features were not previously extracted
         if transform is None:
-            transform = default_transform(config['size'])
-        visual_dataset = ImagesDataset(subset, config, transform) # create images dataset
+            transform = default_transform(config["size"])
+        visual_dataset = ImagesDataset(
+            subset, config, transform
+        )  # create images dataset
     return visual_dataset
 
 
 def get_mask_dataset(subset, config, mask_name, transform=None):
 
     if transform is None:
-        transform = mask_transform(config['size'])
+        transform = mask_transform(config["size"])
     mask_dataset = MasksDataset(subset, config, mask_name, transform)
     return mask_dataset

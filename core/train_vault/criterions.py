@@ -4,6 +4,19 @@
 #   Loss function definitions and getter
 # Author: 
 #   Sergio Tascon-Morales
+'''
+整体功能
+这段代码定义了与损失函数相关的功能，用于视觉问答（VQA）项目的训练过程。它提供了以下主要功能：
+获取损失函数的函数：
+    get_criterion：根据配置返回一个或多个损失函数。支持交叉熵损失和二元交叉熵损失，并可以根据配置返回主从问题对的第二个损失函数。
+Q2 分数计算函数：
+    Q2_score：计算 Q2 分数，用于衡量模型在主从问题对上的不一致性。
+自定义损失项计算函数：
+fcn2：实现自定义损失项，用于处理主从问题对。
+    fcn4：一个占位函数，用于测试基线。
+一致性损失项类：
+    ConsistencyLossTerm：封装自定义损失项的逻辑，支持不同的自定义函数和自适应计算。
+'''
 
 from torch import nn
 import numpy as np
@@ -11,6 +24,20 @@ import torch
 from ..models import model_factory
 import os
 
+'''
+获取损失函数的函数
+函数定义：get_criterion 根据配置返回一个或多个损失函数。
+参数：
+config：配置字典，包含损失函数类型和其他相关参数。
+device：设备（CPU 或 GPU）。
+ignore_index：可选参数，指定在计算损失时忽略的索引。
+weights：可选参数，指定损失函数的权重。
+逻辑：
+根据配置中的损失函数类型（'crossentropy' 或 'bce'），创建相应的损失函数。
+如果配置中启用了主从问题对（'mainsub'），则创建第二个损失函数，用于处理主从问题对之间的损失。
+如果配置中启用了 Squint 模式，则第二个损失函数使用均方误差损失（MSE）。
+返回一个或两个损失函数，具体取决于配置。
+'''
 def get_criterion(config, device, ignore_index = None, weights = None):
     # function to return a criterion. By default I set reduction to 'sum' so that batch averages are not performed because I want the average across the whole dataset
 

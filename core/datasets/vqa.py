@@ -4,6 +4,18 @@
 #   VQA dataset classes
 # Author: 
 #   Sergio Tascon-Morales
+'''
+该代码模块构建了层次化的视觉问答数据集体系，
+通过基类`VQABase`实现通用数据加载流程，
+派生出标准VQA2数据集处理类与区域感知扩展版本。
+系统采用双重预处理机制：基类负责加载序列化的问题-答案映射关系，
+子类通过覆盖`pre_process_qa`方法实现特定数据格式解析。
+标准VQA2类处理原始COCO格式数据，完成图像ID到名称的转换及答案频次统计；区域问答类`VQARegionsSingle`集成掩膜数据集，
+支持数据增强时的图像-掩膜同步变换（随机翻转、旋转）。
+创新性的`VQARegionsSingleMainSub`类实现主/子问题联合加载，构建层次化问答对，
+通过`flag`字段区分独立问题与关联问题。预处理结果采用pickle序列化存储，包含词表映射、答案索引及特征化的问题序列，显著提升重复加载效率。
+数据获取时通过`__getitem__`返回标准化张量字典，整合视觉特征、问题索引、答案标签及注意力掩膜，适配多模态Transformer架构。
+'''
 
 import pickle
 import os 

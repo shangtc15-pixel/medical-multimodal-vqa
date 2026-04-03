@@ -4,6 +4,10 @@
 #   I/O utils for VQA
 # Author: 
 #   Sergio Tascon-Morales
+'''
+涉及数据输入输出的函数，如读取CSV文件、写入Excel文件、处理JSON数据等，是数据处理的基石。
+'''
+
 
 import yaml
 import argparse 

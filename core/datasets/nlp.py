@@ -4,7 +4,25 @@
 #   NLP functions for processing questions and asnwers
 # Author: 
 #   Sergio Tascon-Morales
+'''
+该代码模块实现了视觉问答系统中自然语言处理的核心流程，
+涵盖文本清洗、词汇表构建、序列编码及数据集加载功能。
+通过clean_text函数对问题和答案进行标准化处理，包括小写转换、标点替换和数字清除，
+确保文本输入的规范性。系统支持NLTK、SpaCy和正则表达式三种分词策略，
+通过tokenizer_nltk、tokenizer_spacy和tokenizer_re实现不同粒度的文本切分，
+并利用add_tokens方法将分词结果注入数据样本。
+词汇表管理模块通过统计词频动态构建词表，
+使用add_UNK_token_and_build_word_maps方法将低频词替换为UNK标记，
+同时建立词项与数值索引的双向映射关系。
+编码阶段通过encode_questions和encode_answers将文本序列转换为固定长度的索引向量，
+支持最大长度截断和右侧零填充策略，
+其中答案编码兼容单答案和多答案场景的处理逻辑。
+NLPDataSet类继承PyTorch数据集范式，在初始化时根据配置参数加载原始JSON数据与预存词表，
+通过process_and_save方法实现问题-答案对的动态分词、编码及预处理结果的持久化存储，避免重复计算。
+数据获取时通过__getitem__方法返回包含主/子问题、主/子答案的索引张量及分类标签，形成可直接输入神经网络的数值化数据结构。
 
+
+'''
 from collections import Counter 
 import re
 from tqdm import tqdm

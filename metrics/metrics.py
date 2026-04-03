@@ -4,7 +4,9 @@
 #   Metrics computation
 # Author: 
 #   Sergio Tascon-Morales
-
+'''
+包含评估模型性能的指标函数，如准确率、召回率等，用于量化模型的表现。
+'''
 import torch
 import numpy as np
 from tqdm import tqdm

@@ -4,6 +4,16 @@
 #   Plotting functions
 # Author: 
 #   Sergio Tascon-Morales
+'''
+是一个工厂类或函数集合，
+用于生成不同类型的图表或可视化对象，如折线图、柱状图、散点图等，
+帮助用户更直观地理解数据和模型表现。
+
+这段代码定义了多个绘图函数，
+包括学习曲线绘制、ROC和PRC曲线绘制、图像掩码叠加、性能热力图绘制等。
+这些函数能够可视化模型在训练过程中的性能变化、分类模型的性能评估结果、模型预测结果与真实标注的对比，
+以及模型在不同类别上的性能表现。
+'''
 
 import numpy as np
 import matplotlib.pyplot as plt

@@ -11,6 +11,11 @@ REFerences:
   https://stackoverflow.com/questions/19233771/sklearn-plot-confusion-matrix-with-labels/31720054
   http://scikit-learn.org/stable/auto_examples/model_selection/plot_confusion_matrix.html#sphx-glr-auto-examples-model-selection-plot-confusion-matrix-py
 """
+'''
+包含绘制混淆矩阵图和生成不同类型图表的脚本，用于可视化模型性能和结果。
+用于绘制混淆矩阵图的脚本。混淆矩阵是评估分类模型性能的重要工具，
+它展示了模型预测结果与实际标签之间的对应关系。
+'''
 
 #imports
 from pandas import DataFrame

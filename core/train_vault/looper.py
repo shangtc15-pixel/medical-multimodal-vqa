@@ -219,7 +219,7 @@ def train_dme_mainsub_consistrain(train_loader, model, criteria, optimizer, devi
     for i, sample in enumerate(train_loader):
 
         # move data to GPU
-        question = sample['question'].to(device) # [B, 23]
+        question = sample['question'].to(device) # [B, 12]
         visual = sample['visual'].to(device) # [B, 3, 448, 448]
         answer = sample['answer'].to(device) # [B]
         if 'maskA' in sample:
