@@ -1,4 +1,10 @@
 # Consistency-preserving Visual Question Answering in Medical Imaging
+
+面向糖尿病性⻩斑水肿（DME），基于 Python、PyTorch搭建医疗多模态视觉问答模型，实现疾病分期判断与辅助决策，为医疗AI提供技术基础。
+1、数据集为将眼底图像和 DME 风险分级的多源医疗数据集。采⽤ DINOv2 提取图像特征，使⽤单层 LSTM 对文本编码，并在 PyTorch 框架下通过 Cross-Attention 实现图文特征融合，结合 MLP 完成分类预测。
+2、结合诊断任务特点，将问题设计为 “主问题 +子问题” 联合结构。联合 DME 分期和病灶存在性与区域相关问题，设计主-子问题增强模型对病灶信息与诊断逻辑的表达能力。
+3、针对传统医疗视觉问答中主问题与子问题回答不⼀致的问题，引⼊⼀致性损失函数，通过动态惩罚机制约束模型输出逻辑⼀致性。
+
 This is the official repository of the paper "Consistency-preserving Visual Question Answering in Medical Imaging," published in the proceedings of the MICCAI2022.
 
 Our method consists of a loss function and corresponding training method to improve the consistency. Evaluated on a medical dataset, we achieve improvements both in consistency and accuracy. For more details, please refer to our [paper](https://arxiv.org/abs/2206.13296).
